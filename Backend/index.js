@@ -8,22 +8,41 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-await connectDB();
-
+// Middleware - order matters!
 app.use(express.json());
 app.use(cors({
-    origin: "*/*",
+    origin: "*",
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
     exposedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
+    credentials: false,
 }));
 
 app.get("/", (req, res) => {
     res.send("Hello World!");
 });
 
-
-app.listen(PORT, () => {
-    console.log(`Server running on port http://localhost:${PORT}`);
+// Error handling middleware - must be last
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(err.status || 500).json({
+        error: process.env.NODE_ENV === "production" 
+            ? "Internal Server Error" 
+            : err.message
+    });
 });
+
+// Start server with database connection
+async function startServer() {
+    try {
+        await connectDB();
+        app.listen(PORT, () => {
+            console.log(`✓ Server running on http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error("Failed to start server:", error);
+        process.exit(1);
+    }
+}
+
+startServer();
