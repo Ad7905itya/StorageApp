@@ -1,0 +1,29 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "I Create Storage App for Upload Files on Site and Share files.",
+  "homepage": "https://github.com/Ad7905itya/StorageApp#readme",
+  "bugs": {
+    "url": "https://github.com/Ad7905itya/StorageApp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ad7905itya/StorageApp.git"
+  },
+  "license": "ISC",
+  "author": "Aditya",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mime-type": "^5.0.4",
+    "mongoose": "^9.7.3",
+    "multer": "^2.2.0"
+  }
+}
