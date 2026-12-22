@@ -1,48 +1,62 @@
+import "./config/db.js";
 import express from "express";
-import dotenv from "dotenv";
-import connectDB from "./connection/Mongodb/connectDB.js";
 import cors from "cors";
-
+import directoryRoutes from "./routes/directoryRoutes.js";
+import fileRoutes from "./routes/fileRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import checkAuth from "./middleware/auth.js";
+import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-// Middleware - order matters!
+const allowedOrigins = [
+    `${process.env.CLIENT_URL}`,
+    `${process.env.CORS_ORIGIN}`,
+].filter(Boolean);
+
+const allowedHostnames = new Set([
+    "localhost",
+    "10.87.140.170",
+]);
+
+app.use(cookieParser());
 app.use(express.json());
 app.use(cors({
-    origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    exposedHeaders: ["Content-Type", "Authorization"],
-    credentials: false,
+    origin: (origin, callback) => {
+        if (!origin) {
+            callback(null, true);
+            return;
+        }
+
+        try {
+            const { hostname } = new URL(origin);
+            if (allowedOrigins.includes(origin) || allowedHostnames.has(hostname)) {
+                callback(null, true);
+                return;
+            }
+        } catch {
+            callback(null, false);
+            return;
+        }
+
+        callback(null, false);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
 }));
 
-app.get("/", (req, res) => {
-    res.send("Hello World!");
-});
+app.use("/directory", checkAuth, directoryRoutes);
+app.use("/file", checkAuth, fileRoutes);
+app.use("/user", userRoutes);
 
-// Error handling middleware - must be last
 app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(err.status || 500).json({
-        error: process.env.NODE_ENV === "production" 
-            ? "Internal Server Error" 
-            : err.message
-    });
+    console.log(err)
+    res.status(err.status || 500).json({ message: "Something went wrong!" });
 });
 
-// Start server with database connection
-async function startServer() {
-    try {
-        await connectDB();
-        app.listen(PORT, () => {
-            console.log(`✓ Server running on http://localhost:${PORT}`);
-        });
-    } catch (error) {
-        console.error("Failed to start server:", error);
-        process.exit(1);
-    }
-}
-
-startServer();
+app.listen(process.env.PORT, () => {
+    console.log(`Server Started on http://localhost:${process.env.PORT}`);
+});
