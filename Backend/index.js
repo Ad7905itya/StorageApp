@@ -1,5 +1,5 @@
-import dotenv from "dotenv";
 import "./config/db.js";
+import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import directoryRoutes from "./routes/directoryRoutes.js";
