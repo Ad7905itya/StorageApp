@@ -9,7 +9,7 @@ import {
 const router = express.Router();
 
 router.get("{/:id}", getDirectoryById);
-router.post("/:parentDirId?", createDirectory);
+router.post("{/:parentDirId}", createDirectory);
 router.patch("/:id", renameDirectory);
 router.delete("/:id", deleteDirectory);
 
